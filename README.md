@@ -1,199 +1,226 @@
-# Secure Dashboard
+# Hospital Management System (HMS)
 
-A full-featured user management dashboard with authentication, role-based access control (RBAC), and activity tracking. Built with Next.js 14, Turso (SQLite), and Tailwind CSS.
+A full-stack Hospital Management System built with the MERN stack (MongoDB, Express.js, React, Node.js).
 
 ## Features
 
-- **User Authentication**: Registration with email verification, login with bcrypt-hashed passwords, password reset via email, JWT session management
-- **Personalized Dashboard**: User profile with update options, recent activity feed, account settings
-- **Role-Based Access Control**: Admin panel for managing users (view/edit roles/delete), regular users restricted to their own dashboard
-- **Security**: Input validation with Zod, protection against SQL injection (parameterized queries via Drizzle ORM), XSS protection (React auto-escaping), httpOnly secure cookies, anti-enumeration on forgot-password
-- **Responsive UI**: Mobile-first design with Tailwind CSS, collapsible sidebar navigation
+### Authentication & Security
+- User registration with email verification
+- JWT-based authentication (access + refresh tokens)
+- Password reset via email
+- Two-Factor Authentication (2FA) with TOTP
+- Encrypted passwords (bcrypt)
+- Rate limiting, XSS protection, NoSQL injection prevention
+
+### Role-Based Access Control (RBAC)
+- **Admin**: Full CRUD on all resources, user management, billing, bed/ward management
+- **Doctor**: View assigned patients, manage appointments, write prescriptions, create lab reports
+- **Patient**: View own dashboard, book appointments, view prescriptions, lab reports, and bills
+
+### Hospital Features
+- Patient records & medical history
+- Doctor profiles & department management
+- Appointment scheduling with available slot computation
+- Prescription management
+- Lab report management
+- Billing & invoice generation
+- Bed/ward management with occupancy tracking
+- Dashboard analytics with charts
 
 ## Tech Stack
 
-| Layer      | Technology                  |
-| ---------- | --------------------------- |
-| Framework  | Next.js 14 (App Router)     |
-| Database   | Turso (libSQL / SQLite)     |
-| ORM        | Drizzle ORM                 |
-| Auth       | JWT (jose) + bcryptjs       |
-| Validation | Zod                         |
-| Styling    | Tailwind CSS                |
-| Email      | Resend (free tier)          |
-| Hosting    | Vercel (frontend + API)     |
-
-## Project Setup
-
-### Prerequisites
-
-- Node.js 18+
-- A [Turso](https://turso.tech) account (free tier)
-- A [Resend](https://resend.com) account (free tier, optional for email)
-
-### 1. Clone and Install
-
-```bash
-cd secure-dashboard
-npm install
-```
-
-### 2. Configure Environment
-
-```bash
-cp .env.example .env
-```
-
-Edit `.env` with your values:
-
-```
-TURSO_DATABASE_URL=libsql://your-db.turso.io
-TURSO_AUTH_TOKEN=your-token
-JWT_SECRET=generate-with-openssl-rand-base64-32
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-RESEND_API_KEY=re_your_key        # optional
-EMAIL_FROM=onboarding@resend.dev  # optional
-```
-
-**Generate a JWT secret:**
-
-```bash
-openssl rand -base64 32
-```
-
-### 3. Setup Database
-
-Create a Turso database:
-
-```bash
-turso db create secure-dashboard
-turso db show secure-dashboard --url    # copy the URL
-turso db tokens create secure-dashboard # copy the token
-```
-
-Push the schema:
-
-```bash
-npm run db:push
-```
-
-Seed demo users (optional):
-
-```bash
-npm run db:seed
-```
-
-This creates:
-- **Admin**: admin@example.com / Admin123!
-- **User**: user@example.com / User1234!
-
-### 4. Run Development Server
-
-```bash
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000)
-
-## API Endpoints
-
-### Authentication
-
-| Method | Endpoint                      | Description                  | Auth Required |
-| ------ | ----------------------------- | ---------------------------- | ------------- |
-| POST   | `/api/auth/register`          | Register a new user          | No            |
-| POST   | `/api/auth/login`             | Login and get session cookie | No            |
-| POST   | `/api/auth/logout`            | Clear session                | No            |
-| POST   | `/api/auth/verify-email`      | Verify email with token      | No            |
-| POST   | `/api/auth/forgot-password`   | Request password reset email | No            |
-| POST   | `/api/auth/reset-password`    | Reset password with token    | No            |
-
-### User Management
-
-| Method | Endpoint         | Description                | Auth Required |
-| ------ | ---------------- | -------------------------- | ------------- |
-| GET    | `/api/users/me`  | Get current user profile   | User          |
-| PATCH  | `/api/users/me`  | Update profile or password | User          |
-| GET    | `/api/users`     | List all users             | Admin         |
-| PATCH  | `/api/users`     | Update user role           | Admin         |
-| DELETE | `/api/users`     | Delete a user              | Admin         |
-
-### Activity
-
-| Method | Endpoint        | Description           | Auth Required |
-| ------ | --------------- | --------------------- | ------------- |
-| GET    | `/api/activity` | Get activity log      | User          |
-
-Query params: `limit` (max 100), `userId` (admin only)
-
-## User Roles & Permissions
-
-### Regular User (`user`)
-- View and edit own profile (name, email, password)
-- View own activity log
-- Access dashboard, profile, and settings pages
-
-### Administrator (`admin`)
-- All regular user permissions
-- Access admin panel (`/dashboard/admin`)
-- View all registered users
-- Promote/demote users between roles
-- Delete user accounts
-- View any user's activity log
-
-## Security Measures
-
-1. **Password Hashing**: bcrypt with 12 salt rounds
-2. **JWT Sessions**: Signed with HS256, 7-day expiration, httpOnly cookies
-3. **Input Validation**: All inputs validated with Zod schemas
-4. **SQL Injection Prevention**: Parameterized queries via Drizzle ORM
-5. **XSS Protection**: React's built-in escaping + no `dangerouslySetInnerHTML`
-6. **CSRF Protection**: SameSite=Lax cookies
-7. **Email Enumeration Prevention**: Forgot-password always returns generic message
-8. **Route Protection**: Middleware-level auth checks + API-level verification
-9. **Role Authorization**: Server-side role checks on all admin endpoints
-10. **Secure Cookies**: httpOnly, secure (in production), SameSite=Lax
-
-## Deployment to Vercel
-
-1. Push to GitHub
-2. Import project in [Vercel](https://vercel.com)
-3. Add environment variables in Vercel dashboard:
-   - `TURSO_DATABASE_URL`
-   - `TURSO_AUTH_TOKEN`
-   - `JWT_SECRET`
-   - `NEXT_PUBLIC_APP_URL` (your Vercel URL)
-   - `RESEND_API_KEY` (optional)
-   - `EMAIL_FROM` (optional)
-4. Deploy
+| Layer | Technology |
+|-------|-----------|
+| Frontend | React 19, Vite, Tailwind CSS |
+| Backend | Node.js, Express.js 5 |
+| Database | MongoDB Atlas (Mongoose ODM) |
+| Auth | JWT, bcryptjs |
+| Charts | Recharts |
+| Email | Nodemailer |
 
 ## Project Structure
 
 ```
-src/
-├── app/
-│   ├── api/
-│   │   ├── auth/          # Auth endpoints (register, login, etc.)
-│   │   ├── users/         # User management endpoints
-│   │   └── activity/      # Activity log endpoint
-│   ├── dashboard/         # Protected dashboard pages
-│   │   ├── admin/         # Admin-only pages
-│   │   ├── profile/       # User profile page
-│   │   └── settings/      # Account settings page
-│   ├── login/             # Login page
-│   ├── register/          # Registration page
-│   ├── forgot-password/   # Password reset request page
-│   ├── reset-password/    # Password reset form page
-│   └── verify-email/      # Email verification page
-├── components/            # Reusable UI components
-├── hooks/                 # React hooks (useAuth)
-├── lib/                   # Server utilities
-│   ├── schema.ts          # Database schema (Drizzle)
-│   ├── db.ts              # Database connection
-│   ├── auth.ts            # JWT & session helpers
-│   ├── email.ts           # Email sending (Resend)
-│   ├── validators.ts      # Zod validation schemas
-│   ├── activity.ts        # Activity logging helper
-│   └── seed.ts            # Database seeder
-└── middleware.ts           # Route protection middleware
+hospital-management-system/
+├── client/                 # React frontend
+│   └── src/
+│       ├── api/            # Axios instance
+│       ├── components/     # Reusable components
+│       ├── contexts/       # Auth context
+│       ├── hooks/          # Custom hooks
+│       ├── layouts/        # Auth & Dashboard layouts
+│       ├── pages/          # Route pages (admin/doctor/patient)
+│       └── utils/          # Constants, formatters, validators
+├── server/                 # Express backend
+│   ├── config/             # DB & email config
+│   ├── controllers/        # Route handlers
+│   ├── middleware/          # Auth, role, validation, error handling
+│   ├── models/             # Mongoose schemas
+│   ├── routes/             # API routes
+│   ├── templates/          # Email templates
+│   ├── utils/              # Helpers (token, email, seed)
+│   └── validators/         # Request validation rules
+└── README.md
 ```
+
+## Setup Instructions
+
+### Prerequisites
+- Node.js v18+
+- MongoDB Atlas account (or local MongoDB)
+- Gmail account (for email features, use App Passwords)
+
+### 1. Clone the repository
+```bash
+git clone <repo-url>
+cd hospital-management-system
+```
+
+### 2. Backend Setup
+```bash
+cd server
+npm install
+```
+
+Create a `.env` file in `/server`:
+```env
+PORT=5000
+MONGO_URI=mongodb+srv://<username>:<password>@cluster0.xxxxx.mongodb.net/hospital-ms
+JWT_SECRET=your_secure_jwt_secret
+JWT_REFRESH_SECRET=your_secure_refresh_secret
+JWT_EXPIRE=15m
+JWT_REFRESH_EXPIRE=7d
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_USER=your_email@gmail.com
+EMAIL_PASS=your_app_password
+CLIENT_URL=http://localhost:5173
+ADMIN_EMAIL=admin@hospital.com
+ADMIN_PASSWORD=Admin@123456
+```
+
+Start the backend:
+```bash
+npm run dev
+```
+
+### 3. Frontend Setup
+```bash
+cd client
+npm install
+npm run dev
+```
+
+The app will be available at `http://localhost:5173`.
+
+### Default Admin Account
+On first server start, a default admin is auto-created:
+- **Email**: admin@hospital.com
+- **Password**: Admin@123456
+
+## API Endpoints Overview
+
+### Authentication (`/api/auth`)
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/register` | Register new user |
+| GET | `/verify-email/:token` | Verify email |
+| POST | `/login` | Login |
+| POST | `/refresh-token` | Refresh access token |
+| POST | `/logout` | Logout |
+| POST | `/forgot-password` | Request password reset |
+| POST | `/reset-password/:token` | Reset password |
+
+### Users (`/api/users`) - Admin only
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/` | List all users |
+| GET | `/me` | Get own profile |
+| PUT | `/me` | Update own profile |
+| POST | `/` | Create user |
+| PUT | `/:id` | Update user |
+| DELETE | `/:id` | Deactivate user |
+
+### Departments (`/api/departments`)
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/` | List departments |
+| POST | `/` | Create (admin) |
+| PUT | `/:id` | Update (admin) |
+| DELETE | `/:id` | Deactivate (admin) |
+
+### Doctors (`/api/doctors`)
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/` | List doctors |
+| GET | `/:id` | Get doctor profile |
+| GET | `/:id/appointments` | Doctor's appointments |
+| GET | `/:id/patients` | Doctor's patients |
+
+### Appointments (`/api/appointments`)
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/` | List appointments |
+| POST | `/` | Book appointment |
+| PUT | `/:id` | Update appointment |
+| PATCH | `/:id/cancel` | Cancel appointment |
+| GET | `/available-slots` | Get available time slots |
+
+### Prescriptions (`/api/prescriptions`)
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/` | List prescriptions |
+| POST | `/` | Create (doctor) |
+| GET | `/patient/:patientId` | Patient's prescriptions |
+
+### Lab Reports (`/api/lab-reports`)
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/` | List lab reports |
+| POST | `/` | Create (doctor/admin) |
+| GET | `/patient/:patientId` | Patient's reports |
+
+### Billing (`/api/billing`)
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/` | List invoices |
+| POST | `/` | Generate invoice (admin) |
+| PUT | `/:id` | Update/mark paid (admin) |
+| GET | `/patient/:patientId` | Patient's invoices |
+| GET | `/stats/revenue` | Revenue statistics |
+
+### Beds/Wards (`/api/beds`)
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/` | List beds |
+| POST | `/` | Add bed (admin) |
+| PATCH | `/:id/assign` | Assign patient |
+| PATCH | `/:id/discharge` | Discharge patient |
+| GET | `/stats/occupancy` | Occupancy stats |
+
+## User Roles & Permissions
+
+| Feature | Admin | Doctor | Patient |
+|---------|-------|--------|---------|
+| Manage users | Yes | No | No |
+| Manage departments | Yes | No | No |
+| Manage beds/wards | Yes | No | No |
+| View all appointments | Yes | Own only | Own only |
+| Confirm/complete appointments | Yes | Yes | No |
+| Book appointments | Yes | No | Yes |
+| Write prescriptions | No | Yes | No |
+| Create lab reports | Yes | Yes | No |
+| Generate invoices | Yes | No | No |
+| View own profile | Yes | Yes | Yes |
+| Update own profile | Yes | Yes | Yes |
+
+## Security Measures
+
+- **Password hashing**: bcrypt with salt rounds of 12
+- **JWT tokens**: Short-lived access tokens (15min) + httpOnly refresh token cookies
+- **Input validation**: express-validator on all endpoints
+- **NoSQL injection prevention**: express-mongo-sanitize
+- **XSS protection**: Helmet security headers
+- **Rate limiting**: 100 requests per 15 minutes
+- **CORS**: Restricted to client origin
+- **HTTP Parameter Pollution**: hpp middleware
